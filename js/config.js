@@ -8,8 +8,8 @@ window.QUIZ_CONFIG = {
   // MODO EVENTO (página evento.html)
   evento: {
     perguntas: 20,   // perguntas por partida
-    tentativas: 2,   // tentativas por técnico (vale a melhor pontuação)
-    segundos: 30,    // segundos por pergunta no evento
+    tentativas: 1,   // tentativas por técnico (vale a melhor pontuação)
+    segundos: 40,    // segundos por pergunta no evento
     // Só valem no ranking do evento (e nas tentativas) as partidas a partir desta data/hora. "" = todas.
     rankingDesde: ""
   },
