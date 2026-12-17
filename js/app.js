@@ -7,6 +7,7 @@
   var app = document.getElementById("app");
   var EVENTO = window.QUIZ_MODO === "evento";
   var EV = CFG.evento || {};
+  var RANKING_OCULTO = EVENTO && EV.ocultarRanking !== false;
 
   var NIVEIS = { 1: "FÁCIL", 2: "MÉDIO", 3: "DIFÍCIL" };
   var LETRAS = ["A", "B", "C", "D"];
@@ -138,7 +139,7 @@
         (EVENTO
           ? '<button class="btn btn-grande" id="jogar" disabled>⏳ VERIFICANDO…</button><p class="msg-liberacao" id="aviso-liberacao"></p>'
           : '<button class="btn btn-grande btn-pulsa" id="jogar">▶ JOGAR</button>') +
-        '<button class="btn btn-sec" id="ver-ranking">🏆 RANKING</button>' +
+        (RANKING_OCULTO ? "" : '<button class="btn btn-sec" id="ver-ranking">🏆 RANKING</button>') +
       "</div>" +
       '<p class="dica">' + (EVENTO
         ? "Modo Evento: " + ((window.QUIZ_EVENTO && window.QUIZ_EVENTO.length) || EV.perguntas || 20) + " perguntas misturadas, " + (EV.tentativas || 2) + " tentativas. Vale a melhor pontuação."
@@ -164,7 +165,7 @@
 
     var destinoJogar = EVENTO ? jogarEvento : telaModo;
     $("#jogar").addEventListener("click", function () { avancar(destinoJogar); });
-    $("#ver-ranking").addEventListener("click", function () { avancar(function () { telaRanking(EVENTO ? "evento" : "mix", "tudo"); }); });
+    if (!RANKING_OCULTO) $("#ver-ranking").addEventListener("click", function () { avancar(function () { telaRanking(EVENTO ? "evento" : "mix", "tudo"); }); });
     campo.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter") return;
       var bj = $("#jogar");
@@ -262,13 +263,14 @@
     render(
       '<h2 class="titulo-tela fim">TENTATIVAS ESGOTADAS</h2>' +
       '<p class="patente-msg">' + esc(E.jogador) + ", você já usou as " + max + " tentativas do Modo Evento. Vale a sua melhor pontuação!</p>" +
+      (RANKING_OCULTO ? '<p class="patente-msg">🤫 O ranking é surpresa: o resultado será revelado no final do evento!</p>' : "") +
       '<div class="acoes">' +
-        '<button class="btn btn-grande" id="ir-ranking">🏆 VER RANKING</button>' +
-        '<button class="btn btn-sec" id="ir-inicio">◀ INÍCIO</button>' +
+        (RANKING_OCULTO ? "" : '<button class="btn btn-grande" id="ir-ranking">🏆 VER RANKING</button>') +
+        '<button class="btn ' + (RANKING_OCULTO ? "btn-grande" : "btn-sec") + '" id="ir-inicio">◀ INÍCIO</button>' +
       "</div>",
       "resultado"
     );
-    $("#ir-ranking").addEventListener("click", function () { Som.clique(); telaRanking("evento", "tudo"); });
+    if (!RANKING_OCULTO) $("#ir-ranking").addEventListener("click", function () { Som.clique(); telaRanking("evento", "tudo"); });
     $("#ir-inicio").addEventListener("click", function () { Som.clique(); E.jogador = ""; telaInicio(); });
   }
 
@@ -589,9 +591,10 @@
       "</div>" +
       '<p class="status-salvo" id="status-salvo">Salvando sua pontuação…</p>' +
       (EVENTO ? '<p class="patente-msg">' + (restantes > 0 ? "Você ainda tem " + restantes + " tentativa" + (restantes > 1 ? "s" : "") + ". Vale a melhor pontuação!" : "Suas tentativas acabaram. Vale a sua melhor pontuação!") + "</p>" : "") +
+      (RANKING_OCULTO ? '<p class="patente-msg">🤫 O ranking é surpresa: o resultado será revelado no final do evento!</p>' : "") +
       '<div class="acoes">' +
         (!EVENTO || restantes > 0 ? '<button class="btn btn-grande btn-pulsa" id="de-novo">🔁 JOGAR DE NOVO' + (EVENTO ? " (tentativa " + (E.tentativa + 1) + " de " + (EV.tentativas || 2) + ")" : "") + "</button>" : "") +
-        '<button class="btn btn-sec" id="ir-ranking">🏆 VER RANKING</button>' +
+        (RANKING_OCULTO ? "" : '<button class="btn btn-sec" id="ir-ranking">🏆 VER RANKING</button>') +
         '<button class="btn btn-sec" id="ir-menu">' + (EVENTO ? "◀ INÍCIO" : "☰ MENU") + "</button>" +
       "</div>" +
       '<section class="revisao"><h3 class="subtitulo">' + (erros.length ? "REVISE O QUE ERROU (" + erros.length + ")" : "REVISÃO") + "</h3>" + revisao + "</section>",
@@ -603,7 +606,7 @@
 
     var btnDeNovo = $("#de-novo");
     if (btnDeNovo) btnDeNovo.addEventListener("click", function () { Som.clique(); if (EVENTO) jogarEvento(); else iniciar(E.escopo); });
-    $("#ir-ranking").addEventListener("click", function () { Som.clique(); telaRanking(E.escopo, "tudo"); });
+    if (!RANKING_OCULTO) $("#ir-ranking").addEventListener("click", function () { Som.clique(); telaRanking(E.escopo, "tudo"); });
     $("#ir-menu").addEventListener("click", function () { Som.clique(); if (EVENTO) { E.jogador = ""; telaInicio(); } else telaModo(); });
 
     var partida = {
@@ -628,6 +631,12 @@
     Store.salvarPartida(partida, respostas).then(function (res) {
       var el = $("#status-salvo");
       if (!el) return;
+      if (RANKING_OCULTO) {
+        el.textContent = res.nuvem
+          ? "✅ Pontuação salva no ranking do evento."
+          : "⚠️ Sem conexão com o ranking. Pontuação salva só neste computador.";
+        return;
+      }
       Store.buscarRanking(escopoSalvo, "tudo").then(function (rk) {
         var el2 = $("#status-salvo");
         if (!el2) return;
@@ -648,6 +657,7 @@
   /* ---------------- RANKING ---------------- */
 
   function telaRanking(escopo, periodo) {
+    if (RANKING_OCULTO) { telaInicio(); return; }
     E.fase = "ranking";
     var abas = EVENTO ? [{ id: "evento", rotulo: "🏆 Evento" }] : [{ id: "mix", rotulo: "🎮 Gerais" }].concat(META.modulos.map(function (m) {
       return { id: m.id, rotulo: m.icone + " " + m.nome };
