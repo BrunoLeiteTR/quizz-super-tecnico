@@ -243,18 +243,18 @@ window.QUIZ_EVENTO = [
   },
   {
     "id": "ev-017",
-    "modulo": "geral",
-    "nivel": 1,
-    "pergunta": "O que significa AOM?",
-    "certa": "Annual Operations Meeting",
+    "modulo": "contabilidade",
+    "nivel": 3,
+    "pergunta": "Para refazer a apuração de um exercício encerrado, quais lançamentos excluir?",
+    "certa": "Os de origem Zeramento, Transferência de Lucro ou Prejuízo e Compensação",
     "erradas": [
-      "Advanced Operational Management",
-      "All Operations Mission",
-      "Annual Organization Match"
+      "Só os de origem Manual feitos no último dia útil do exercício encerrado",
+      "Todos os lançamentos do mês de dezembro do exercício, de qualquer origem",
+      "Os de origem Integração do Fiscal e da Folha de todo o ano encerrado"
     ],
-    "explicacao": "n/a",
-    "caminho": "",
-    "fonte": ""
+    "explicacao": "Em Utilitários > Exclusão de Lançamentos, marque Apenas com origem e os três tipos. Ajuste e zere de novo.",
+    "caminho": "Utilitários > Exclusão de Lançamentos",
+    "fonte": "Reabertura de período fechado · visto em 29 treinamentos"
   },
   {
     "id": "ev-018",
